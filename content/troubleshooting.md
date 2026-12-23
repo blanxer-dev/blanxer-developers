@@ -243,7 +243,7 @@ Every file in `public/` must be ≤ 300 KB and ≤ 2560 px wide, as AVIF/WebP, r
 
 ## Offers don't show, and a valid code says `Coupan not found`
 
-The store's offers work on the Blanxer site but not on yours. Package 0.4.0 needs one line in the layout: see [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#is-the-store-on-offers).
+The store's offers work on the Blanxer site but not on yours. Update the package: `npm install @blanxer-dev/storefront@latest` (0.4.1 or later), then build and deploy again. Details: [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#is-the-store-on-offers).
 
 ## HTTP 403 `error code: 1010` from a script
 

@@ -10,7 +10,7 @@ You may replace the **screen**. You may not replace what is **behind** it: price
 |---|---|---|
 | Colours, fonts, labels, content above and below | Yes | Yes |
 | Different steps or layout, one-tap confirm | No | Yes |
-| Filled-in details for returning customers | Not in 0.4.0 | Yes |
+| Filled-in details for returning customers | Not yet | Yes |
 | New payment methods and checkout settings | Arrive with a package update | You add them |
 | `blanxer-storefront check` | Passes | Fails one line: "Checkout from the package". That one is expected |
 

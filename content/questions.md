@@ -6,7 +6,7 @@ Short answers to what developers and store owners ask before they start, each wi
 
 **Yes, on your own checkout screen.** Save the details in the customer's browser after an order and fill the form with them next time, so the customer only confirms. There is no login, and Blanxer has no public call that returns a customer's saved address.
 
-The package's ready-made `Checkout` (0.4.0) has no option to pass details in yet, so this needs [your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md#remember-a-returning-customer).
+The package's ready-made `Checkout` has no option to pass details in yet, so this needs [your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md#remember-a-returning-customer).
 
 ## Can I build my own checkout screen and still use Blanxer's payments?
 
