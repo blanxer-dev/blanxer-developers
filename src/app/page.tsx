@@ -9,7 +9,7 @@ import { AgentLogos } from "@/components/AgentLogos";
 import { Logo } from "@/components/Logo";
 import { couriers } from "@/lib/integrations";
 import { PaymentLogos } from "@/components/PaymentLogos";
-import { agentBuilds, blanxerPowers, DASHBOARD_URL, devLinks, HOME_DESCRIPTION, HOME_TITLE, homeFaqs, LEGAL_NAME, SITE_NAME, SITE_URL, steps } from "@/lib/site";
+import { agentBuilds, blanxerPowers, DASHBOARD_URL, developerFaqs, devLinks, HOME_DESCRIPTION, HOME_TITLE, homeFaqs, LEGAL_NAME, SITE_NAME, SITE_URL, steps } from "@/lib/site";
 
 // The home title stands alone (no " | BlanxerAPI"), so the whole search phrase fits in a result.
 export const metadata: Metadata = { title: { absolute: HOME_TITLE }, alternates: { canonical: "/" } };
@@ -47,7 +47,7 @@ const ld = {
       publisher: { "@id": "https://blanxer.com/#org" },
     },
     { "@type": "HowTo", name: "Build an ecommerce website with an AI agent on Blanxer", step: steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.title, text: s.text })) },
-    { "@type": "FAQPage", mainEntity: homeFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    { "@type": "FAQPage", mainEntity: [...homeFaqs, ...developerFaqs].map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
   ],
 };
 
@@ -220,8 +220,8 @@ export default function Home() {
 
         {/* Developers */}
         <Section id="developers" className="border-t border-border">
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="min-w-0">
               <Heading title="Everything's open." lead="Read the docs, use the npm package, or build it by hand." />
               <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-surface font-mono text-[13px]">
                 <div className="border-b border-border px-4 py-2 text-xs text-faint">terminal</div>
@@ -255,6 +255,10 @@ export default function Home() {
           <Heading title="Questions?" />
           <div className="mt-10">
             <FaqList faqs={homeFaqs} />
+          </div>
+          <h3 id="developer-questions" className="mt-14 scroll-mt-24 text-2xl font-medium tracking-tight">For developers</h3>
+          <div className="mt-6">
+            <FaqList faqs={developerFaqs} />
           </div>
         </Section>
 

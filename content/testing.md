@@ -43,7 +43,7 @@ Ask the merchant which offers are live, or read them with `blanxer_list_offers`.
 
 ## 3. The sandbox store
 
-A sandbox store on `https://api-dev.blanxer.com` is planned for BlanxerAPI: every gateway in test mode, products with variants, weights and custom fields, delivery places with and without COD, coupons, offers and a live flash sale. Its subdomain will be listed here when it is ready.
+A sandbox store on `https://api-dev.blanxer.com` is planned for BlanxerAPI: every gateway in test mode, products with variants, weights and custom fields, delivery places with and without COD, coupons, offers and a live flash sale. Its subdomain will be listed here when it is ready. If you need a store to build against now, [ask Blanxer](https://developers.blanxer.com/api-docs/questions.md#how-do-i-reach-blanxer).
 
 **Until then, check the gateway and QR screens live** (see [the live check](#4-the-live-check)): the `0000000000` order creates nothing, so it never opens them.
 

@@ -87,6 +87,7 @@ export function SiteFooter() {
             <p className="text-xs font-medium uppercase tracking-wide text-faint">Build</p>
             <Link href="/api-docs/quickstart/" className="text-muted hover:text-fg">Quickstart</Link>
             <Link href="/api-docs/checkout/" className="text-muted hover:text-fg">Checkout</Link>
+            <Link href="/api-docs/questions/" className="text-muted hover:text-fg">Questions</Link>
             <Link href="/api-docs/deploy-cloudflare/" className="text-muted hover:text-fg">Deploy</Link>
           </div>
           <div className="flex flex-col gap-3">
@@ -121,6 +122,11 @@ export function FaqList({ faqs }: { faqs: Faq[] }) {
             <span aria-hidden className="text-xl leading-none text-accent-text transition-transform group-open:rotate-45">+</span>
           </summary>
           <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted">{f.a}</p>
+          {f.more ? (
+            <Link href={f.more.href} className="mt-3 inline-block text-[15px] font-medium text-accent-text hover:underline">
+              {f.more.text} →
+            </Link>
+          ) : null}
         </details>
       ))}
     </div>

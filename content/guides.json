@@ -6,7 +6,8 @@
       "pages": [
         { "slug": "index", "nav": "Overview" },
         { "slug": "quickstart", "nav": "Quickstart" },
-        { "slug": "rules", "nav": "The 14 hard rules" }
+        { "slug": "rules", "nav": "The 14 hard rules" },
+        { "slug": "questions", "nav": "Questions before you build" }
       ]
     },
     {
@@ -15,6 +16,8 @@
         { "slug": "store-and-theme", "nav": "Store and theme" },
         { "slug": "catalog", "nav": "Catalog" },
         { "slug": "checkout", "nav": "Checkout" },
+        { "slug": "own-checkout", "nav": "Your own checkout screen" },
+        { "slug": "order-updates", "nav": "Courier notes and updates" },
         { "slug": "forms-and-extras", "nav": "Forms and extras" },
         { "slug": "seo-and-tracking", "nav": "SEO and tracking" },
         { "slug": "images-and-speed", "nav": "Images and speed" },
@@ -23,7 +26,9 @@
     },
     {
       "name": "Store data",
-      "pages": [{ "slug": "mcp-for-website", "nav": "MCP for your website" }]
+      "pages": [
+        { "slug": "mcp-for-website", "nav": "MCP for your website" }
+      ]
     },
     {
       "name": "Ship",
