@@ -1,6 +1,6 @@
 # The @blanxer-dev/storefront package
 
-> This page summarises the package's API: entry points, functions, components and the CLI. The package README and its TypeScript types have every argument and return type. This page describes version 0.2.0, which adds [Offers](#offers).
+> This page summarises the package's API: entry points, functions, components and the CLI. The package README and its TypeScript types have every argument and return type. The latest version is 0.4.0; [Versions](#versions) says what each one added.
 
 `@blanxer-dev/storefront` is the typed client, checkout and tooling every BlanxerAPI site uses. The starter already depends on it. Keep it (rule 2): the checkout, delivery, offer, coupon, payment and tracking behaviour in it is copied from Blanxer's own storefront and covered by tests, and it is updated when Blanxer's checkout changes.
 
@@ -104,7 +104,7 @@ Also: `getDeliveryCharges`, `getFlashSaleForProduct`, `notifyFlashSale`, `upload
 
 ## `@blanxer-dev/storefront/react`
 
-Client components and hooks. **Unstyled by default**: each element has a `bx-*` class, and the styles read CSS variables. The behaviour is fixed; style it, don't fork it.
+Client components and hooks. **Unstyled by default**: each element has a `bx-*` class, and the styles read CSS variables. The behaviour is fixed; style it, don't fork it. For a different checkout flow, combine the hooks: [Your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md).
 
 | Export | What it is |
 |---|---|
@@ -116,6 +116,7 @@ Client components and hooks. **Unstyled by default**: each element has a `bx-*` 
 | `useProductSelection(product)`, `<VariantPicker>`, `<CustomFields>`, `<QuantityPicker>` | Build your own product form from the same selection state |
 | `<FlashSaleStrip productId>` | Countdown, units left, per-order limit, notify me |
 | `<Checkout>` | The whole checkout: form, place select, delivery charge, offers or coupons, payment methods, every gateway, QR modals with the hold timer. See [Checkout](https://developers.blanxer.com/api-docs/checkout.md). |
+| `usePayOrder(options)` | Starts or retries the payment of an order that exists: `pay.start(method, orderId, holdSeconds?)`. Render `pay.modals` for the QR screens |
 | `<PaymentSuccess>` | `/payment/success` |
 | `<PaymentFailed method?>` | `/payment/failed` |
 | `<OrderTracking orderId fromCheckout?>` | `/track/[id]`, with cancel and review, and the order's offers |
@@ -151,7 +152,7 @@ import { BlanxerProvider, Pixel } from '@blanxer-dev/storefront/react';
 import '@blanxer-dev/storefront/styles.css';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const store = await getClientStore();
+  const store = await getClientStore(); // 0.4.0: use the starter's browserStore(), or offers may not show (see Checkout → Offers)
   return (
     <html lang="en">
       <body>
@@ -213,9 +214,9 @@ export default function Page() {
 
 ## Offers
 
-From 0.2.0 the package supports stores on Blanxer's Offers plugin. The server prices the cart; the package shows its quote and **never computes a discount** (rule 13). `CartView`, `CartLines`, `Checkout` and `OrderTracking` switch to Offers by themselves when the store has it on, and keep the coupon flow when it doesn't. The API it calls: [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#offers).
+From 0.2.0 the package supports Blanxer's Offers, which every store has. The server prices the cart; the package shows its quote and **never computes a discount** (rule 13). `CartView`, `CartLines`, `Checkout` and `OrderTracking` use Offers by themselves, and fall back to the coupon flow if Offers are off. The API it calls: [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#offers).
 
-Only stores whose `check_domain` carries the `offers` plugin are asked; for every other store the package makes no offers call. A 404 (an API without Offers yet), a network error or a non-JSON answer means offers off: the coupon flow, with no error shown.
+**In 0.4.0, only stores whose config lists an `offers` plugin are asked**, and newer stores have offers without that entry. Pass the store through the starter's `browserStore()` so every store is asked: see [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#offers). A 404 (an API without Offers yet), a network error or a non-JSON answer means offers off: the coupon flow, with no error shown.
 
 ### Hooks
 
@@ -313,4 +314,11 @@ Resizes images (never enlarges; default max width 2560, `--max-width` to change 
 
 ## Versions
 
-The checkout is versioned: checkout v1 matches Blanxer's storefront `main` at `cabd695` (stock holds and flash sales included). Package 0.2.0 adds Offers to the cart, checkout and tracking; a site on 0.1.x still places orders on a store with Offers (the server applies the offers), but its cart doesn't show them, so the price on the page differs from the order. Update to 0.2.0. Partial payment and agreed delivery are not in the package yet. Update the package to get checkout fixes; the site code doesn't change.
+The checkout is versioned: checkout v1 matches Blanxer's storefront `main` at `cabd695` (stock holds and flash sales included). Update the package to get checkout fixes; the site code doesn't change.
+
+| Version | Added |
+|---|---|
+| 0.2.0 | Offers in the cart, checkout and tracking. On 0.1.x the server still applies offers, but the cart doesn't show them, so the price on the page differs from the order: update |
+| 0.3.0 | Advance payment for cash on delivery. The cart keeps its lines until the payment is confirmed, and a retry pays the same order |
+| 0.3.1 | Stock check at checkout |
+| 0.4.0 | Store pickup |

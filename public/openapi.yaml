@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BlanxerAPI (public endpoints for custom store websites)
-  version: 1.1.0
+  version: 1.2.0
   summary: The public Blanxer API endpoints a custom Next.js store website uses.
   description: |
     Only the endpoints a BlanxerAPI custom site uses. No admin routes, no customer
@@ -36,7 +36,7 @@ tags:
   - name: Flash sale
     description: Live and upcoming flash sales, units left, notify me
   - name: Offers
-    description: Stores on Blanxer's Offers plugin. Public offers, one product's offers, and the cart priced by the server
+    description: Every store has Offers. Public offers, one product's offers, and the cart priced by the server
   - name: Checkout
     description: Delivery table, coupons (stores not on Offers), custom-field uploads and placing orders (browser only)
   - name: Payments
@@ -929,7 +929,11 @@ paths:
       tags: [Orders]
       operationId: trackOrder
       summary: Order details for the tracking page
-      description: A malformed `order_id` is a validation error on `fields.order_id`.
+      description: |
+        A malformed `order_id` is a validation error on `fields.order_id`. May also be read from a
+        server to follow an order's status (there are no webhooks): one order at a time, about
+        every 5 minutes, until Delivered, Cancelled or Returned. Keep order ids private: the
+        answer includes the customer's name, email and address.
       parameters:
         - $ref: '#/components/parameters/StoreId'
         - name: order_id
@@ -2127,9 +2131,10 @@ components:
             fbc: { type: string, maxLength: 400 }
             event_source_url: { type: string, maxLength: 1000 }
         customer_full_name: { type: string, minLength: 2, maxLength: 120 }
-        customer_phone_number: { type: string, minLength: 10, maxLength: 10 }
+        customer_phone_number: { type: string, maxLength: 30, description: "10 digits; with checkout.extras.international_phone also + and 7-15 digits" }
         customer_alt_phone_number: { type: string, default: '', description: "'' or 10 digits" }
         customer_email: { type: string, description: "Email or ''; required when checkout.extras.email_required" }
+        advance_via: { type: string, maxLength: 30, description: "With paymentMethod COD and an advance: the online method that pays it" }
         customer_address_city: { type: string, minLength: 2, maxLength: 320, description: "Exact delivery place name" }
         customer_address: { type: string, minLength: 2, maxLength: 320 }
         customer_address_landmark: { type: string, maxLength: 320, default: '' }
@@ -2232,8 +2237,55 @@ components:
       properties:
         _id: { type: string }
         slug: { type: string }
-        status: { type: string, enum: [Inactive, Draft, Pending, Processing, Dispatched, Delivered, Cancelled, Returned] }
-        payment_status: { type: string, enum: [Unpaid, Processing, Paid, Failed, Refunded], description: "A failed verification sets Failed; the order stays Inactive" }
+        order_number: { type: number }
+        status:
+          type: string
+          description: |
+            Inactive, Draft, Pending, Processing, Waiting Pickup, Dispatched, Delivered, Cancelled,
+            Returned, and courier steps (Delivery_Warehouse, Delivery_Transit, Delivery_Sorting,
+            Delivery_Today, Delivery_Hold, Delivery_Reschuduled, Delivery_Failed,
+            Delivery_Return_Initiate, Delivery_Cancelled, Delivery_Lost_Damaged,
+            Delivery_Disposed). New steps can appear.
+        payment_status: { type: string, enum: [Unpaid, Processing, Partial, Paid, Failed, Refunded], description: "Partial = the advance is paid. A failed verification sets Failed; the order stays Inactive" }
+        payment_method: { type: string }
+        amount_to_pay: { type: number, description: "What to pay online now; 0 when nothing is" }
+        cod_to_collect: { type: number, description: "What the courier collects" }
+        advance: { type: [object, 'null'], additionalProperties: true }
+        courier:
+          type: [object, 'null']
+          description: null until a courier is booked
+          properties:
+            name: { type: string }
+            tracking_id: { type: string }
+            tracking_url: { type: [string, 'null'] }
+            steps:
+              type: array
+              description: Newest first
+              items:
+                type: object
+                properties:
+                  status: { type: string }
+                  label: { type: string, description: Ready to show to the customer }
+                  at: { type: string, format: date-time }
+        delivery:
+          type: [object, 'null']
+          description: When it should arrive
+          properties:
+            kind: { type: string, enum: [delivered, agreed, estimate] }
+            date: { type: string, description: delivered and agreed only }
+            min_days: { type: number }
+            max_days: { type: number }
+            earliest: { type: string }
+            latest: { type: string }
+            rough: { type: boolean }
+        fulfilment:
+          type: object
+          properties:
+            type: { type: string, enum: [delivery, pickup] }
+            outlet_name: { type: string }
+        stock_short: { type: [object, 'null'], additionalProperties: true }
+        checkout_group: { type: [object, 'null'], additionalProperties: true }
+        linked_orders: { type: array, items: { type: object, additionalProperties: true } }
         store: { type: string, description: Store id }
         customer_full_name: { type: string }
         customer_email: { type: string }

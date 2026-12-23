@@ -21,7 +21,7 @@ export const buildPrompt = (subdomain: string) =>
 Follow ${LLMS_URL}
 My store is ${subdomain ? `${subdomain}.blanxer.io` : "<your-store>.blanxer.io"}.`;
 
-export type Faq = { q: string; a: string };
+export type Faq = { q: string; a: string; more?: { text: string; href: string } };
 
 export const homeFaqs: Faq[] = [
   {
@@ -55,6 +55,40 @@ export const homeFaqs: Faq[] = [
   {
     q: "Can customers log in?",
     a: "Not yet. Shoppers check out as guests. Login and rewards stay on your Blanxer site.",
+  },
+];
+
+/** Questions from developers and stores with their own flow. The full answers are in content/questions.md. */
+export const developerFaqs: Faq[] = [
+  {
+    q: "Can returning customers skip typing their address?",
+    a: "Yes, on your own checkout screen. Save the details in the customer's browser and fill them in next time, so they only confirm. No login needed.",
+    more: { text: "How to do it", href: "/api-docs/own-checkout/#remember-a-returning-customer" },
+  },
+  {
+    q: "Can I build my own checkout screen and keep Blanxer's payments?",
+    a: "Yes. We recommend restyling the ready-made checkout, because it stays up to date for you. If you need a different flow, build your own screen on our package: Blanxer still handles prices, payments, stock and orders.",
+    more: { text: "What it must keep, with an example", href: "/api-docs/own-checkout/" },
+  },
+  {
+    q: "Can I send the rider a Google Maps link?",
+    a: "Yes, with most couriers. Put the link in the landmark field: Pathao and Upaya both receive it. The order note reaches Pathao but not Upaya, and Dash removes links. There is no separate map field.",
+    more: { text: "What each courier receives", href: "/api-docs/order-updates/#what-each-courier-receives" },
+  },
+  {
+    q: "I have my own Fonepay merchant account. Do I still pay the QR fee?",
+    a: "No. Blanxer's fee (3% on Premium and Business, 2.75% on Platinum and Elite) is only for Blanxer QR, where we collect the payment for you. With your own Fonepay account, Blanxer adds no fee. Your bank may have its own charges.",
+    more: { text: "Fees by payment method", href: "/api-docs/questions/#we-have-our-own-fonepay-merchant-account-do-we-pay-the-qr-fee" },
+  },
+  {
+    q: "Can my server know when an order is out for delivery?",
+    a: "Yes. Read each open order every 5 minutes; no key is needed. There are no webhooks today. Blanxer can also send the SMS and emails for you, and every order has a live tracking page.",
+    more: { text: "How to follow an order", href: "/api-docs/order-updates/#follow-an-order-from-your-server" },
+  },
+  {
+    q: "Which plan do I need, and can I test first?",
+    a: "BlanxerAPI is in every plan. Online payments need a paid plan; the free plan takes cash on delivery. To test on any store, order with the phone number 0000000000: it is checked like a real order, but nothing is created.",
+    more: { text: "Plans and test stores", href: "/api-docs/questions/#which-plan-do-i-need" },
   },
 ];
 

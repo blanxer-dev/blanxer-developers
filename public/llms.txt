@@ -13,7 +13,7 @@ Before anything else: make sure the Blanxer MCP is connected. If you have to add
 Hard rules (full text: https://developers.blanxer.com/api-docs/rules.md):
 
 1. Next.js only: TypeScript, App Router.
-2. Start from blanxer-storefront-starter and keep @blanxer-dev/storefront. Restyle the checkout; never rewrite payment, delivery, coupon or order logic, never call payment endpoints directly. The checkout always shows "Checkout Powered by Blanxer" ("Blanxer" links to https://blanxer.com) under the place-order button: restyle it via `.bx-powered-by`, never remove or hide it.
+2. Start from blanxer-storefront-starter and keep @blanxer-dev/storefront. Restyle the checkout; never rewrite payment, delivery, coupon or order logic, never call payment endpoints directly. Only if the merchant asks for a flow it can't do: your own screen on the package's functions (https://developers.blanxer.com/api-docs/own-checkout.md). The checkout always shows "Checkout Powered by Blanxer" ("Blanxer" links to https://blanxer.com) under the place-order button: restyle it via `.bx-powered-by`, never remove or hide it.
 3. Required routes at these exact paths: /checkout, /payment/success, /payment/failed, /track/[id].
 4. Send the site's own origin as `url`; never hardcode it.
 5. Orders, coupons, the offers cart quote, payment starts, hold release, back-in-stock, forms, cancel and review run in the browser only.
@@ -24,7 +24,7 @@ Hard rules (full text: https://developers.blanxer.com/api-docs/rules.md):
 10. Use the paths /product/[slug], /collections/[slug], /brand/[slug]. Don't build a product feed or catalog sitemap; Blanxer serves both.
 11. Optimise every image (npx blanxer-storefront images: AVIF + WebP, hero 2560 px, banner 1600, card 800, no EXIF), load with next/image, product photos go into Blanxer via the MCP, at most 2 fonts via next/font.
 12. The site's design lives in the site: don't use the MCP page-builder tools. The design comes from the merchant's brief: ask for reference sites first; don't copy the Blanxer-hosted storefront unless asked.
-13. Offers: on a store with Blanxer's Offers plugin, every price, saving, gift line and code result comes from the server's quote (POST /public/promotions/:store_id/quote). Never compute a discount; never send gift lines (added_by) back. Stores without Offers keep the coupon flow.
+13. Offers (every store has them): every price, saving, gift line and code result comes from the server's quote (POST /public/promotions/:store_id/quote). Never compute a discount; never send gift lines (added_by) back.
 14. Confirm with the merchant before bulk store changes.
 
 Install:
@@ -34,11 +34,14 @@ Install:
 
 ## Guides
 
+- [Questions before you build](https://developers.blanxer.com/api-docs/questions.md): short answers on returning customers, own checkout, chat orders, map links for riders, payment fees, webhooks, plans, test store, contact
 - [Quickstart](https://developers.blanxer.com/api-docs/quickstart.md): the 12-step procedure from store lookup to live site; start here
 - [The 14 hard rules](https://developers.blanxer.com/api-docs/rules.md): the rules every BlanxerAPI site follows, and why
 - [Store and theme](https://developers.blanxer.com/api-docs/store-and-theme.md): check_domain fields, logo, theme colours, font, menus, plugins
 - [Catalog](https://developers.blanxer.com/api-docs/catalog.md): products, variants (option_name, variant _id), stock rules, categories, brands, search, sale, flash sales
 - [Checkout](https://developers.blanxer.com/api-docs/checkout.md): every field and limit, delivery charges and COD per place, Offers (GET /public/promotions, the cart quote, code on the order), coupons, the order request, each payment flow, stock holds, the three required pages
+- [Your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md): when to build one, what it must keep, a complete tested example with saved customer details and payment retry
+- [Courier notes and order updates](https://developers.blanxer.com/api-docs/order-updates.md): which couriers receive the landmark and order note, built-in email and SMS, reading order status from a server (no webhooks today), every status
 - [Forms and extras](https://developers.blanxer.com/api-docs/forms-and-extras.md): custom forms, back-in-stock alerts, order cancel and review, blog
 - [SEO and tracking](https://developers.blanxer.com/api-docs/seo-and-tracking.md): server-built sitemap and feed, sitemap index, robots, metadata, JSON-LD, Search Console, GA/GTM, Meta Pixel and CAPI
 - [Images and speed](https://developers.blanxer.com/api-docs/images-and-speed.md): rule 11 in full, image sizes per slot, product image loader, fonts, Lighthouse ≥ 90 and LCP < 2.5 s

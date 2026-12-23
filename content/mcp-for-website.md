@@ -92,11 +92,11 @@ This tool ships with the BlanxerAPI release of the Blanxer MCP. Until your MCP l
 
 ## Launch offers
 
-A launch discount, free delivery over an amount, buy more save more, buy X get Y, a free gift or a bundle are **offers**. They need the store's **Offers** plugin.
+A launch discount, free delivery over an amount, buy more save more, buy X get Y, a free gift or a bundle are **offers**. Every store has them, on every plan; there is nothing to turn on.
 
-1. `blanxer_get_store_context` says whether the store is on Offers (`offers.enabled`). Every plan can have it. The owner or a manager turns it on in the Blanxer dashboard (Offers in the menu, in place of Discount Coupons); it can't be turned on through the MCP. Turning it on moves the store's coupons into Offers with the same codes and use counts.
-2. Not on Offers and the merchant doesn't want it: a code is a coupon (`blanxer_create_coupon`), for website checkout only. Automatic offers, tiers, gifts and bundles need Offers.
-3. On Offers: `blanxer_how_to` with `create_discount_code`, `create_automatic_offer`, `buy_more_save_more`, `buy_x_get_y`, `free_gift`, `bundle_offer` or `offer_performance` returns the exact call for this store.
+- **One offer or code:** `blanxer_how_to` with `create_discount_code`, `create_automatic_offer`, `buy_more_save_more`, `buy_x_get_y`, `free_gift`, `bundle_offer` or `offer_performance` returns the exact call for this store.
+- **A sale with its own look and dates** (Dashain, 12.12): `blanxer_create_offer_campaign`. Campaigns are made for the Blanxer-hosted site. On a custom site, build the sale page in the site and use offers for the prices.
+- Old coupons keep working with the same codes.
 
 | Tool | What |
 |---|---|

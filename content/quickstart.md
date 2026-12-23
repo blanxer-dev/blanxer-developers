@@ -86,7 +86,7 @@ The starter's `npm run dev`, `npm run build` and `npm run deploy` scripts do the
 ### 4. Build
 
 - Build pages with the package's data functions and components. See [Catalog](https://developers.blanxer.com/api-docs/catalog.md) and [Package](https://developers.blanxer.com/api-docs/package.md).
-- Theme the checkout; don't rewrite it. See [Checkout](https://developers.blanxer.com/api-docs/checkout.md).
+- Theme the checkout; don't rewrite it. See [Checkout](https://developers.blanxer.com/api-docs/checkout.md). If the merchant needs a flow it can't do, such as one-tap confirm for returning customers, see [Your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md).
 - Optimise every image (rule 11) and show a before/after size table. See [Images and speed](https://developers.blanxer.com/api-docs/images-and-speed.md).
 - Fix store data through the MCP: SEO text, categories and brands for the menus, product photos, launch offers or coupons (see [MCP → Launch offers](https://developers.blanxer.com/api-docs/mcp-for-website.md#launch-offers)). Confirm bulk changes first (rule 14).
 

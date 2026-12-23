@@ -236,3 +236,19 @@ Every file in `public/` must be ≤ 300 KB and ≤ 2560 px wide, as AVIF/WebP, r
 | Image budget | See above |
 | No image marked as main (warning) | Add `preload` to each page's main (LCP) image. See [Images and speed](https://developers.blanxer.com/api-docs/images-and-speed.md#loading-images) |
 | Lighthouse under 90 / LCP over 2.5 s | See [Images and speed → When the check fails](https://developers.blanxer.com/api-docs/images-and-speed.md#when-the-check-fails) |
+
+## `npm install` fails with ERESOLVE in the starter
+
+`Could not resolve dependency: peer next@"... >=16.5.2" from @opennextjs/cloudflare`. Starters copied before 2026-12-23 pin an older Next.js. In `package.json` set `next` to `16.5.3` and `@opennextjs/cloudflare` to `1.21.2`, then install again. Or copy the starter again.
+
+## Offers don't show, and a valid code says `Coupan not found`
+
+The store's offers work on the Blanxer site but not on yours. Package 0.4.0 needs one line in the layout: see [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#is-the-store-on-offers).
+
+## HTTP 403 `error code: 1010` from a script
+
+The request was blocked before it reached Blanxer, because of its `User-Agent`. Python's `urllib` is blocked by default. Set a normal `User-Agent`; `curl` and Node's `fetch` work as they are.
+
+## The rider didn't see the note or the map link
+
+Not every courier gets the order note, and Dash removes links. See [What each courier receives](https://developers.blanxer.com/api-docs/order-updates.md#what-each-courier-receives).

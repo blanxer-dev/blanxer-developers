@@ -1,6 +1,6 @@
 # Checkout
 
-> **Use `@blanxer-dev/storefront`'s `Checkout` component. This page documents what it does.** Restyle it with theme props, CSS variables and wrappers (rule 2). Don't rewrite the payment, delivery, coupon, offer or order logic, and don't call payment endpoints yourself. You need this page to theme the checkout safely, to debug it, and to explain it to the merchant.
+> **Use `@blanxer-dev/storefront`'s `Checkout` component. This page documents what it does.** Restyle it with theme props, CSS variables and wrappers (rule 2). Don't rewrite the payment, delivery, coupon, offer or order logic, and don't call payment endpoints yourself. Need a different flow, such as one-tap confirm? See [Your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md). You need this page to theme the checkout safely, to debug it, and to explain it to the merchant.
 
 The checkout behaves like the Blanxer-hosted storefront's checkout (storefront `main` at `cabd695`): the same fields, delivery places and charges, offers and coupons, payment methods, stock holds, flash-sale limits and tracking. Where the package differs from the hosted storefront, this page says so. The hosted storefront also has a few store-specific checkout variants; the package doesn't port them.
 
@@ -58,13 +58,13 @@ Field names are the keys of the order request body. "Server" is the backend's zo
 | Field | Shown | Required | Browser check | Server rule |
 |---|---|---|---|---|
 | `customer_full_name` | Always | Yes | Not empty | 2–120 characters |
-| `customer_phone_number` | Always | Yes | `/^[0-9]{10}$/` | Exactly 10 characters: `Phone number must be of 10 digit` |
+| `customer_phone_number` | Always | Yes | `/^[0-9]{10}$/` | 10 digits (spaces, dashes, dots and brackets are removed first): `Phone number must be of 10 digit`. With `checkout.extras.international_phone` on, also `+` and 7–15 digits; the package's form still asks for 10 |
 | `customer_alt_phone_number` | Always, labelled optional | No | Empty, or `/^[0-9]{10}$/` | Empty or 10 digits: `Alternate phone number must be of 10 digit` |
 | `customer_email` | Always | When `checkout.extras.email_required` | Valid email when required | Valid email or `''`. Lower-cased; a trailing `.con` becomes `.com`. Missing when required: HTTP **401** `{"fields":{"customer_email":"Email address is required"}}` |
 | `customer_address_city` | Always (the delivery place select) | Yes | Not empty | 2–320 characters, and must equal a place name in the delivery table |
 | `customer_address` | Always | Yes | Not empty | 2–320 characters |
-| `customer_address_landmark` | Always | No | — | ≤ 320 characters |
-| `order_note` | Always | No | — | ≤ 320 characters: `Max 320 character is allowed` |
+| `customer_address_landmark` | Always | No | — | ≤ 320 characters. The best field for something the rider must see: [what each courier receives](https://developers.blanxer.com/api-docs/order-updates.md#what-each-courier-receives) |
+| `order_note` | Always | No | — | ≤ 320 characters: `Max 320 character is allowed`. Some couriers don't get it (Upaya, Dash) |
 | `sender_full_name` | When `checkout.receiver_info` | Yes, when shown | Not empty | ≤ 200 characters |
 | `sender_phone_number` | When `checkout.receiver_info` | Yes, when shown | `/^[0-9]{10}$/` | ≤ 15 characters |
 | `sender_email` | When `checkout.receiver_info` | When `checkout.extras.sender_email_required` | Valid email when required | Valid email or `''`. Missing when required: HTTP **401** `{"fields":{"sender_email":"Sender email address is required"}}` |
@@ -144,6 +144,7 @@ The list is built from the store config. **Never add or remove a method by hand 
 
 - **COD** is offered when the chosen place allows it (see above). It comes first.
 - **Online methods** are offered only when `plan` is one of `basic`, `premium`, `plus`, `platinum`. On any other plan (free) the checkout is COD only.
+- **Fees:** Blanxer charges a percentage only on Blanxer QR (`QR`). Methods on the store's own merchant account have no Blanxer fee. See [Questions](https://developers.blanxer.com/api-docs/questions.md#we-have-our-own-fonepay-merchant-account-do-we-pay-the-qr-fee).
 
 In this order:
 
@@ -168,9 +169,11 @@ In this order:
 
 ## Offers
 
-Stores with Blanxer's **Offers** plugin have automatic discounts, discount codes, buy more save more, buy X get Y, bundles, free gifts and free delivery. Every plan can turn it on. On these stores **the server prices the cart**: the site sends the lines and shows the server's quote. It never computes a discount itself (rule 13). The package's `CartView` and `Checkout` do all of this; this section documents what they do.
+Every store has **Offers**, on every plan: automatic discounts, discount codes, buy more save more, buy X get Y, bundles, free gifts and free delivery. There is nothing to turn on. **The server prices the cart**: the site sends the lines and shows the server's quote. It never computes a discount itself (rule 13). The package's `CartView` and `Checkout` do all of this; this section documents what they do.
 
-Stores without Offers keep the coupon flow in the next section. A site must handle both.
+The coupon flow in the next section is the fallback for when Blanxer switches Offers off (`enabled: false`). The package handles both.
+
+> **Package 0.4.0 needs one line in the layout.** It only asks for offers when the store's config lists an `offers` plugin, and newer stores don't have that entry. Without the fix, their offers don't show and their codes answer `Coupan not found`. Starters copied since 2026-12-23 have it. In an older site, add `browserStore` from the starter's [`src/lib/site.ts`](https://github.com/blanxer-dev/blanxer-storefront-starter/blob/main/src/lib/site.ts) and pass `store={browserStore(s)}` to `BlanxerProvider`.
 
 ### Is the store on Offers?
 
@@ -195,7 +198,7 @@ GET /public/promotions/<store_id>
 }
 ```
 
-- `enabled: false` (with `data: []` and `settings: {}`): the store isn't on Offers. Use [Coupons](#coupons).
+- `enabled: false` (with `data: []` and `settings: {}`): Offers are off. Use [Coupons](#coupons).
 - `data`: the public offers that are live or start within 30 days, for the website (`channels` has `web`), highest priority first, at most 100. `kind` is `amount_off`, `free_delivery`, `tiers` (buy more, save more), `bxgy` (buy X get Y), `bundle` or `gift`; the offer carries the matching object (`amount_off`, `tiers`, ...). `method` is `automatic` or `code`. `code` is only filled for a public code offer. `state` is `live` or `scheduled`.
 - Never listed: personal codes (loyalty and retention), offers for chosen customers, hidden offers (`display.public: false`), usage counts and limits.
 - `settings`: the store's display settings for offers: `badges`, `badge_style`, `badge_corner`, `saving_as`, `colors`, `pdp_tiers`, `pdp_notes`, `pdp_bundle`, `pdp_delivery`, `cart_progress`, `cart_upsell`, `cart_savings`, `code_field`, `top_bar`, `offers_page`, `countdowns`. A missing key means the default. The package's offer components follow them.
@@ -501,6 +504,7 @@ interface OrderRequest {
   gift_choices?: Record<string, string>; // Offers stores: { [offer id]: 'productId|variantId' }
   fulfilment?: 'delivery' | 'pickup'; // store pickup, see "Store pickup" below (missing = delivery)
   pickup_outlet?: string;            // the pickup outlet's _id, with fulfilment 'pickup'
+  advance_via?: string;              // with paymentMethod 'COD' and an advance: the online method that pays it
 }
 ```
 
@@ -577,12 +581,23 @@ Prices are the server's: the variant's price if it has one, else the product's. 
 - On an Offers store the response also has `offers`: `{ applications, code, totals }` (see [Offers](#the-order-on-an-offers-store)).
 - `hold_seconds` and `hold_expires_at` come only for online orders that hold stock.
 - `slug` is always `''`.
+- `status` is the new order's status. `amount_to_pay` is what to pay online now (`0` for cash on delivery). `advance` is `null`, or `{ amount, on_delivery, basis, … }` when part is paid first. `meta` is the Purchase event for the Pixel, with its `purchase_event_id`.
 - COD orders are created as `Pending`. Online orders are created as `Inactive` with `payment_status` `Unpaid`; it becomes `Processing` when a payment starts, and the order becomes `Pending` / `Paid` when the payment is confirmed.
 
 Right after a successful response the component stores, in `sessionStorage`:
 
 - `checkout_order_id` = `_id` (the success page needs it);
 - `pixel_purchase_pending` = the Purchase event data, including the `event_id` sent in `meta`.
+
+## Advance payment
+
+A store can ask for part of a cash-on-delivery order online first (Setting → Checkout). The package's `Checkout` does this from 0.3.0.
+
+- **The amount comes from the server**, in the quote: `advance: { amount, on_delivery, total, basis, required, full }`, or `null`. Never work it out in the site.
+- **`required: true`:** send `paymentMethod: 'COD'` with `advance_via` set to one of the store's online methods. Then start that payment on the new order; it charges only the advance.
+- **`required: false`:** the shopper may pay everything on delivery instead. Leave `advance_via` out.
+- **`required` and `full`:** the advance is the whole order, so don't offer cash on delivery.
+- Once it is paid, `payment_status` is `Partial` and the courier collects the rest.
 
 ## Store pickup
 
@@ -736,7 +751,7 @@ Blanxer QR on a store whose QR request isn't approved fails with `QR request is 
 
 ### Errors when starting a payment
 
-If a start call fails, the component shows that method's error (for example "Khalti payment is not available at the moment, please try again later."; for Khalti, Khalti's own message when there is one) and stops. (The hosted storefront shows the eSewa text for an NPX failure.) The order already exists as `Inactive`; the merchant sees it in the dashboard and may call the shopper. For redirect gateways the ordered lines were already removed from the cart, so they are gone even when the start fails.
+If a start call fails, the component shows that method's error (for example "Khalti payment is not available at the moment, please try again later."; for Khalti, Khalti's own message when there is one) and stops. (The hosted storefront shows the eSewa text for an NPX failure.) The order already exists as `Inactive`; the merchant sees it in the dashboard and may call the shopper. The cart keeps the ordered lines, and the checkout offers to pay the same order again (package 0.3.0 and later).
 
 ## Stock holds
 
@@ -775,8 +790,7 @@ Only the selected lines are ordered and removed; unselected lines stay in the ca
 | Method | Ordered lines removed |
 |---|---|
 | COD | Right after the order is created |
-| `Esewa`, `Khalti`, `FonePay`, `NPX`, `nbank_card` | Right after the order is created, before the redirect. A shopper who comes back from a failed payment finds those lines gone. |
-| `QR`, `QR_Dynamic`, `FonepayCheckout` | Only when the payment is confirmed. Closing the QR keeps them, so the shopper can try again (which creates a new order). |
+| Every online method, and cash on delivery with an advance | Only when the payment is confirmed. Until then the checkout shows "Payment not finished" and pays **the same order** again; it never creates a second one (package 0.3.0 and later). |
 
 ## The three required pages
 
@@ -808,7 +822,13 @@ Show "Payment for your order failed" and "However, you might receive call/sms so
 
 | Field | Notes |
 |---|---|
-| `_id`, `slug`, `status`, `payment_status` | Status: `Inactive`, `Draft`, `Pending`, `Processing`, `Dispatched`, `Delivered`, `Cancelled`, `Returned`. Payment: `Unpaid`, `Processing`, `Paid`, `Failed`, `Refunded`. |
+| `_id`, `order_number`, `slug`, `status`, `payment_status` | Status: `Inactive`, `Pending`, `Processing`, `Dispatched`, `Delivered`, `Cancelled`, `Returned` and the courier's steps in between. [Every status and what it means](https://developers.blanxer.com/api-docs/order-updates.md#order-status). Payment: `Unpaid`, `Processing`, `Partial`, `Paid`, `Failed`, `Refunded`. |
+| `payment_method`, `amount_to_pay`, `cod_to_collect`, `advance` | What is still to pay online now (`0` when nothing is), what the courier collects, and the advance |
+| `courier` | `null` until booked, then `{ name, tracking_id, tracking_url, steps: [{ status, label, at }] }`, newest step first. `tracking_url` is often `null` |
+| `delivery` | `null`, or `{ kind: 'delivered' \| 'agreed', date }`, or `{ kind: 'estimate', min_days, max_days, earliest, latest, rough }` |
+| `fulfilment` | `{ type: 'delivery' \| 'pickup', outlet_name }`; may be missing on older orders |
+| `stock_short` | `null`, or `{ state, reason }` when a paid order ran out of stock |
+| `checkout_group`, `linked_orders[]` | Filled when one checkout was split between outlets |
 | `customer_full_name`, `customer_email`, `customer_address_city`, `customer_address`, `customer_address_landmark`, `customer_address_province` | |
 | `customer_phone_number` | Masked: the first 7 digits become `•••••••` |
 | `ordered_products[]` | `image_url`, `product_id`, `product_name`, `price`, `compare_at_price`, `variant_id`, `variant_name`, `quantity`, `print` |
@@ -818,7 +838,7 @@ Show "Payment for your order failed" and "However, you might receive call/sms so
 | `review` | `{count, total_rating, received: [product ids], reviews: [ids]}` |
 | `reviews[]` | `product`, `images`, `review`, `rating` |
 
-The response has no `order_number`. An unknown id is HTTP 400 `{"message":"Order item not found"}`; an id that isn't 24 hex characters is HTTP 400 `{"error_type":"zod_validation","fields":{"order_id":"..."}}`. The package shows "Order not found" for both. (The hosted storefront redirects to `/` on any error.)
+**Keep order ids private:** anyone with the id can read the customer's name, email and address here. An unknown id is HTTP 400 `{"message":"Order item not found"}`; an id that isn't 24 hex characters is HTTP 400 `{"error_type":"zod_validation","fields":{"order_id":"..."}}`. The package shows "Order not found" for both. (The hosted storefront redirects to `/` on any error.)
 
 What the page shows:
 
@@ -846,4 +866,4 @@ On any store, an order with `customer_phone_number` `0000000000`, or a `customer
 
 ## Not in the package yet
 
-Partial payment and agreed delivery are not in the package's checkout. Offers are, from package 0.2.0 (see [Offers](#offers)). Neither is a print picker (see [Print add-on products](#print-add-on-products)). Customer login, loyalty discounts and reward points are not part of BlanxerAPI.
+The package's checkout has no print picker (see [Print add-on products](#print-add-on-products)), no rules for the delivery date beyond "from today", and no way to fill in a returning customer's details (see [Your own checkout screen](https://developers.blanxer.com/api-docs/own-checkout.md#remember-a-returning-customer)). Offers came in 0.2.0, advance payment in 0.3.0 and store pickup in 0.4.0. Customer login, loyalty discounts and reward points are not part of BlanxerAPI.
