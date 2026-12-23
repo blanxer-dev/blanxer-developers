@@ -173,7 +173,7 @@ Every store has **Offers**, on every plan: automatic discounts, discount codes, 
 
 The coupon flow in the next section is the fallback for when Blanxer switches Offers off (`enabled: false`). The package handles both.
 
-> **Package 0.4.0 needs one line in the layout.** It only asks for offers when the store's config lists an `offers` plugin, and newer stores don't have that entry. Without the fix, their offers don't show and their codes answer `Coupan not found`. Starters copied since 2026-12-23 have it. In an older site, add `browserStore` from the starter's [`src/lib/site.ts`](https://github.com/blanxer-dev/blanxer-storefront-starter/blob/main/src/lib/site.ts) and pass `store={browserStore(s)}` to `BlanxerProvider`.
+> **Use package 0.4.1 or later.** Older versions only ask for offers when the store's config lists an `offers` plugin, and newer stores don't have that entry: their offers don't show and their codes answer `Coupan not found`. To fix a site, run `npm install @blanxer-dev/storefront@latest`, then build and deploy it again. The starter's `browserStore()` does the same job on older versions and can stay.
 
 ### Is the store on Offers?
 

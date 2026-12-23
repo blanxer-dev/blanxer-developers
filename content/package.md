@@ -1,6 +1,6 @@
 # The @blanxer-dev/storefront package
 
-> This page summarises the package's API: entry points, functions, components and the CLI. The package README and its TypeScript types have every argument and return type. The latest version is 0.4.0; [Versions](#versions) says what each one added.
+> This page summarises the package's API: entry points, functions, components and the CLI. The package README and its TypeScript types have every argument and return type. The latest version is 0.4.1; [Versions](#versions) says what each one added.
 
 `@blanxer-dev/storefront` is the typed client, checkout and tooling every BlanxerAPI site uses. The starter already depends on it. Keep it (rule 2): the checkout, delivery, offer, coupon, payment and tracking behaviour in it is copied from Blanxer's own storefront and covered by tests, and it is updated when Blanxer's checkout changes.
 
@@ -152,7 +152,7 @@ import { BlanxerProvider, Pixel } from '@blanxer-dev/storefront/react';
 import '@blanxer-dev/storefront/styles.css';
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const store = await getClientStore(); // 0.4.0: use the starter's browserStore(), or offers may not show (see Checkout → Offers)
+  const store = await getClientStore();
   return (
     <html lang="en">
       <body>
@@ -216,7 +216,7 @@ export default function Page() {
 
 From 0.2.0 the package supports Blanxer's Offers, which every store has. The server prices the cart; the package shows its quote and **never computes a discount** (rule 13). `CartView`, `CartLines`, `Checkout` and `OrderTracking` use Offers by themselves, and fall back to the coupon flow if Offers are off. The API it calls: [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#offers).
 
-**In 0.4.0, only stores whose config lists an `offers` plugin are asked**, and newer stores have offers without that entry. Pass the store through the starter's `browserStore()` so every store is asked: see [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#offers). A 404 (an API without Offers yet), a network error or a non-JSON answer means offers off: the coupon flow, with no error shown.
+From 0.4.1 every store is asked for its offers. Older versions skip stores without an `offers` plugin in their config, so update: see [Checkout → Offers](https://developers.blanxer.com/api-docs/checkout.md#offers). A 404 (an API without Offers yet), a network error or a non-JSON answer means offers off: the coupon flow, with no error shown.
 
 ### Hooks
 
@@ -322,3 +322,4 @@ The checkout is versioned: checkout v1 matches Blanxer's storefront `main` at `c
 | 0.3.0 | Advance payment for cash on delivery. The cart keeps its lines until the payment is confirmed, and a retry pays the same order |
 | 0.3.1 | Stock check at checkout |
 | 0.4.0 | Store pickup |
+| 0.4.1 | Offers show on every store, also those without an `offers` plugin in their config |
